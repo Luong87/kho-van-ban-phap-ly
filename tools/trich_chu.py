@@ -5,7 +5,7 @@ import sys,os,re,glob,subprocess,argparse
 from concurrent.futures import ThreadPoolExecutor
 ap=argparse.ArgumentParser();ap.add_argument('ma');ap.add_argument('--ocr',action='store_true')
 ap.add_argument('--dpi',type=int,default=200);ap.add_argument('--tu',type=int,default=1);ap.add_argument('--den',type=int,default=0)
-ap.add_argument('--gioi-han',type=int,default=0,help='so trang OCR toi da moi lan chay')
+ap.add_argument('--psm',default='6');ap.add_argument('--gioi-han',type=int,default=0,help='so trang OCR toi da moi lan chay')
 a=ap.parse_args()
 f=glob.glob(f'pdf/{a.ma}_*.pdf')[0]
 n=int(subprocess.run(['pdfinfo',f],capture_output=True,text=True).stdout.split('Pages:')[1].split()[0])
@@ -18,7 +18,7 @@ def trang(p):
         return t
     img=f'{cache}/p{p}'
     subprocess.run(['pdftoppm','-r',str(a.dpi),'-f',str(p),'-l',str(p),'-gray','-png','-singlefile',f,img],check=True)
-    t=subprocess.run(['tesseract',img+'.png','-','-l','vie','--psm','6'],capture_output=True,text=True).stdout
+    t=subprocess.run(['tesseract',img+'.png','-','-l','vie','--psm',a.psm],capture_output=True,text=True).stdout
     os.remove(img+'.png'); open(c,'w',encoding='utf-8').write(t); return t
 den=a.den or n
 ps=list(range(a.tu,den+1))
