@@ -9,8 +9,16 @@ ap=argparse.ArgumentParser();ap.add_argument('ma');ap.add_argument('--ocr',actio
 ap.add_argument('--dpi',type=int,default=200);ap.add_argument('--tu',type=int,default=1);ap.add_argument('--den',type=int,default=0)
 ap.add_argument('--psm',default='6');ap.add_argument('--gioi-han',type=int,default=0,help='so trang OCR toi da moi lan chay')
 ap.add_argument('--thay-trang',default='',help='chi OCR lai cac trang nay va thay vao ban_chu/<ma>.md da co')
+ap.add_argument('--ghi-de',action='store_true',help='cho phep ghi de trang da sua tay')
 a=ap.parse_args()
 f=glob.glob(f'pdf/{a.ma}_*.pdf')[0]
+# trang da sua tay theo anh PDF: khong ghi de, tru khi them --ghi-de
+DAU='<!-- đã sửa theo ảnh PDF'
+if os.path.exists(f'ban_chu/{a.ma}.md') and not a.ghi_de:
+    ps=re.split(r'\n<!-- trang (\d+)(?: OCR)? -->\n',open(f'ban_chu/{a.ma}.md',encoding='utf-8').read())
+    tay=[int(ps[k]) for k in range(1,len(ps),2) if DAU in ps[k+1]]
+    dung=[p for p in tay if not a.thay_trang or str(p) in a.thay_trang.split(',')]
+    if dung: sys.exit(f'{a.ma}: trang {dung} da sua tay theo anh PDF; dung --thay-trang cho trang khac, hoac --ghi-de neu chac chan')
 n=int(subprocess.run(['pdfinfo',f],capture_output=True,text=True).stdout.split('Pages:')[1].split()[0])
 cache=f'/tmp/ocr/{a.ma}'+(f'_psm{a.psm}_{a.dpi}' if a.thay_trang else '');os.makedirs(cache,exist_ok=True)
 def lam_sach(t):
